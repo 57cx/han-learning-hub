@@ -225,7 +225,7 @@ function homeBody(data, base) {
       <div>
         <p class="eyebrow">${escapeHtml(formatDateZh(data.today))} · 北京时间</p>
         <h1>把分散的课，收成一本杂志。</h1>
-        <p class="lede">审美、穿搭、摄影审美，各由一位老师在自己的仓库里写。这里只做入口：站点、今日的文章，以及每一天真实发生过的提交。</p>
+        <p class="lede">审美、穿搭、摄影审美和科研方法，各在自己的仓库里写。这里只做入口：站点、今日的文章，以及每一天真实发生过的提交。</p>
         <div class="hero-actions">
           <a class="button" href="#today">看今日更新</a>
           <a class="button button-ghost" href="${escapeHtml(makeHref(base, "/activity/"))}">每日动态</a>
@@ -295,7 +295,7 @@ export async function buildSite({ data, outDir, base, publicDir, styleFile, scri
   await mkdir(path.join(outDir, "assets"), { recursive: true });
   if (styleFile) await cp(styleFile, path.join(outDir, "assets", "site.css"));
   if (scriptFile) await cp(scriptFile, path.join(outDir, "assets", "site.js"));
-  const description = "涵的学习馆：把审美、穿搭和摄影审美站点收在一处，并按北京时间记录每位老师的每日更新。";
+  const description = "涵的学习馆：把审美、穿搭、摄影审美和科研方法站点收在一处，并按北京时间记录每位老师的每日更新。";
   await writeFile(path.join(outDir, "index.html"), page({
     data, base: resolvedBase, current: "home", description,
     title: data.title,

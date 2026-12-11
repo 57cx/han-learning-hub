@@ -52,6 +52,16 @@
       "intro": "四足携机械臂的精细抓取论文库：每天一篇前沿解读，并附阅读计划。"
     },
     {
+      "id": "research-methods",
+      "name": "研途科研方法指南",
+      "topic": "科研方法",
+      "bot": "研途",
+      "repo": "57cx/research-methods-guide",
+      "url": "https://57cx.github.io/research-methods-guide/",
+      "cover": "covers/research.svg",
+      "intro": "写给工科研究生的中文科研指南：从科研思想、选题到答辩的方法，每个阶段怎么用 AI，以及可搜索的工具清单。"
+    },
+    {
       "id": "photography",
       "name": "光影",
       "topic": "摄影",
