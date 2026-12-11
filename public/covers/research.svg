@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="研途">
+  <rect width="1200" height="800" fill="#f4ecdf"/>
+  <path d="M150 180h280" stroke="#1c1916" stroke-width="3"/>
+  <rect x="700" y="150" width="300" height="400" fill="#f7f3ec" stroke="#1c1916" stroke-width="3"/>
+  <path d="M850 150v400" stroke="#8d3b2c" stroke-width="3"/>
+  <path d="M740 250h70M890 250h70M740 330h70M890 330h70M740 410h70" stroke="#8a6a32" stroke-width="2"/>
+  <text x="150" y="390" fill="#1c1916" font-family="Songti SC, STSong, Palatino, serif" font-size="120">研途</text>
+  <text x="154" y="450" fill="#5c554c" font-family="Songti SC, STSong, Palatino, serif" font-size="28">科研方法</text>
+</svg>

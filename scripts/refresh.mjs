@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { activityRange, buildActivity, stampArticles } from "./lib/activity.mjs";
-import { chooseArticles, classifyTree, digestFilePath, paperCountFromManifest, parseSiteManifest } from "./lib/extract.mjs";
+import { attachSourcePaths, chooseArticles, classifyTree, digestFilePath, paperCountFromManifest, parseSiteManifest } from "./lib/extract.mjs";
 import { GitHub, githubToken, mapPool } from "./lib/github.mjs";
 import { activityBots, isUpcoming, loadConfig } from "./lib/registry.mjs";
 import { shanghaiDateKey, todayKey } from "./lib/time.mjs";
@@ -125,6 +125,7 @@ async function loadRepo(github, bot) {
     curriculumText: classes.curriculum ? texts[classes.curriculum] : "",
     paths,
   });
+  articles = attachSourcePaths(articles, site, paths);
   articles = stampArticles(articles, commits);
   return {
     ...site,

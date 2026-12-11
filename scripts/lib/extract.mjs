@@ -298,6 +298,49 @@ function articleBase(site, extra) {
   };
 }
 
+export function sourcePathForArticle(site, article, paths) {
+  if (article?.sourcePath) return article.sourcePath;
+  const set = paths instanceof Set ? paths : new Set(paths || []);
+  if (!article?.url || set.size === 0) return "";
+  let pathname = "";
+  try {
+    pathname = new URL(article.url).pathname;
+  } catch {
+    return "";
+  }
+  const pages = site.pagesUrl || site.url || "";
+  if (pages) {
+    try {
+      const root = new URL(pages).pathname.replace(/\/$/, "");
+      if (root && pathname.startsWith(root)) pathname = pathname.slice(root.length);
+    } catch {
+      /* 地址不是绝对路径时，只按文章自己的路径去对文件 */
+    }
+  }
+  const rel = pathname.replace(/^\/+|\/+$/g, "");
+  if (!rel || rel.includes("..")) return "";
+  const candidates = [
+    `docs/${rel}.md`,
+    `docs/${rel}.mdx`,
+    `docs/${rel}/index.md`,
+    `docs/${rel}/index.mdx`,
+    `${rel}.md`,
+    `${rel}.mdx`,
+    `${rel}/index.md`,
+    `${rel}/index.mdx`,
+  ];
+  const hits = candidates.filter((item) => set.has(item));
+  return hits.length === 1 ? hits[0] : "";
+}
+
+export function attachSourcePaths(articles, site, paths) {
+  return articles.map((article) => {
+    const sourcePath = sourcePathForArticle(site, article, paths);
+    if (!sourcePath || sourcePath === article.sourcePath) return article;
+    return { ...article, sourcePath };
+  });
+}
+
 export function articlesFromFeed(site, items) {
   return items.map((item, index) => {
     const title = plainText(item.title, 120);

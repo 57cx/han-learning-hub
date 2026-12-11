@@ -5,7 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { buildActivity } from "../scripts/lib/activity.mjs";
-import { chooseArticles, manifestDigestArticles, paperCountFromManifest, parseCurriculum, parseSiteManifest } from "../scripts/lib/extract.mjs";
+import { attachSourcePaths, chooseArticles, manifestDigestArticles, paperCountFromManifest, parseCurriculum, parseSiteManifest } from "../scripts/lib/extract.mjs";
 import { escapeHtml, makeHref, tagHref } from "../scripts/lib/html.mjs";
 import { loadConfig } from "../scripts/lib/registry.mjs";
 import { eachDate, shanghaiDateKey } from "../scripts/lib/time.mjs";
@@ -382,6 +382,79 @@ test("有课程目录时不以零散文稿替换整门课", () => {
   });
   assert.equal(articles.length, 2);
   assert.equal(articles[0].source, "catalog");
+});
+
+test("feed 文章对上仓库里的文档，并记在文件第一次加入的那天", () => {
+  const site = {
+    id: "research-methods",
+    topic: "科研方法",
+    repo: "57cx/research-methods-guide",
+    branch: "main",
+    pagesUrl: "https://57cx.github.io/research-methods-guide/",
+  };
+  const articles = attachSourcePaths(chooseArticles(site, {
+    feedJson: JSON.stringify({
+      articles: [
+        {
+          title: "第 1 章　科研到底是什么",
+          url: "https://57cx.github.io/research-methods-guide/chapters/ch01-what-is-research/",
+          date: "2026-12-10",
+          summary: "从做题到做研究。",
+          tags: ["入门"],
+        },
+        {
+          title: "工具情报",
+          url: "https://57cx.github.io/research-methods-guide/tools/",
+          date: "2026-12-10",
+          summary: "可搜索的工具清单。",
+          tags: ["工具情报"],
+        },
+      ],
+    }),
+  }), site, [
+    "docs/chapters/ch01-what-is-research.md",
+    "docs/tools/index.md",
+    "tools.json",
+  ]);
+  assert.equal(articles[0].sourcePath, "docs/chapters/ch01-what-is-research.md");
+  assert.equal(articles[1].sourcePath, "docs/tools/index.md");
+  assert.ok(articles[0].tags.includes("科研方法"));
+  assert.ok(articles[0].tags.includes("入门"));
+  const days = buildActivity({
+    bots: [{ id: "research-methods", bot: "研途", createdAt: "2026-12-09T13:29:33Z" }],
+    commitsByBot: {
+      "research-methods": [
+        {
+          sha: "aaa1111",
+          date: "2026-12-09T14:00:00Z",
+          message: "add chapter",
+          url: "https://github.com/57cx/research-methods-guide/commit/aaa1111",
+          author: "57cx",
+          files: [{ path: "docs/chapters/ch01-what-is-research.md", status: "added" }],
+        },
+        {
+          sha: "bbb2222",
+          date: "2026-12-10T10:27:12Z",
+          message: "chore: 刷新 tools.json（Star/最近更新）",
+          url: "https://github.com/57cx/research-methods-guide/commit/bbb2222",
+          author: "github-actions[bot]",
+          files: [{ path: "tools.json", status: "modified" }],
+        },
+      ],
+    },
+    articlesByBot: { "research-methods": articles },
+    from: "2026-12-09",
+    to: "2026-12-11",
+  });
+  const created = days.find((day) => day.date === "2026-12-09").bots[0];
+  const refreshed = days.find((day) => day.date === "2026-12-10").bots[0];
+  const quiet = days.find((day) => day.date === "2026-12-11").bots[0];
+  assert.equal(created.articlesAdded.length, 1);
+  assert.equal(created.articlesAdded[0].title, "第 1 章 科研到底是什么");
+  assert.equal(refreshed.commitCount, 1);
+  assert.equal(refreshed.articlesAdded.length, 0);
+  assert.match(refreshed.changes[0].message, /tools\.json/);
+  assert.equal(quiet.message, "无更新");
 });
 
 test("配置只接受完整条目", () => {
